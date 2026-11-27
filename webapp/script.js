@@ -409,11 +409,8 @@ later(async function main() {
   // Dark mode toggle
   const themeToggle = document.getElementById('nav-theme-toggle');
   const themeIcon = document.getElementById('theme-icon');
-  const storedTheme = localStorage.getItem('theme');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
-  if (storedTheme === 'dark' || (!storedTheme && prefersDark)) {
-    document.documentElement.setAttribute('data-theme', 'dark');
+  if (document.documentElement.getAttribute('data-theme') === 'dark') {
     themeIcon.className = 'bi bi-sun-fill';
   }
 
