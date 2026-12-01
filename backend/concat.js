@@ -14,7 +14,7 @@ const bvPath = "buildVersion";
 function extractClass(filePath) {
   const content = fs.readFileSync(filePath, 'utf8');
   const match = content.match(/>\s*([\w\s-äöüÄÖÜß,-]+) ›|>\s*([\w\s-äöüÄÖÜß,-]+?)\n/);
-  return match ? (match[1] || match[2]) : 'unknown'; // If no match is found, use 'unknown' as the class
+  return match ? (match[1] || match[2]).trim() : 'unknown'; // If no match is found, use 'unknown' as the class
 }
 
 
@@ -53,7 +53,7 @@ const mdRequests = Object.fromEntries(
       const filePath = path.join(sourceDir, file);
       const fileClass = extractClass(filePath);
 
-      if (!classContent[fileClass]) {
+      if (!(fileClass in classContent) {
         classContent[fileClass] = '';
       }
 
