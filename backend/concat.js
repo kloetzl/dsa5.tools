@@ -53,7 +53,7 @@ const mdRequests = Object.fromEntries(
       const filePath = path.join(sourceDir, file);
       const fileClass = extractClass(filePath);
 
-      if (!(fileClass in classContent) {
+      if (!(fileClass in classContent)) {
         classContent[fileClass] = '';
       }
 
