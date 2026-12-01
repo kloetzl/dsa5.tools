@@ -72,6 +72,10 @@ function rename(subpage) {
 
 
 function patch(markdown, file) {
+  const wdvFilter = /ab 18 Jahre/;
+  if (wdvFilter.test(markdown)) {
+    return "";  // ignore that smut
+  }
   return markdown;
 }
 
