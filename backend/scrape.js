@@ -45,7 +45,7 @@ function extractLinks(html) {
 
   for (const link of links) {
     const href = link.getAttribute('href');
-    const blocklist = [/\//, /#/, /@/, /WdV/, /start.html/];
+    const blocklist = [/\//, /#/, /@/, /WdV/, /start.html/, /suche\?/];
     const not_blocked = e => !blocklist.some(r => r.test(e));
 
     if (href && !visitedSubpages.has(href) && not_blocked(href)) {
