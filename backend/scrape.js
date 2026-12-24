@@ -37,10 +37,13 @@ async function scrapeUrl(url, outputFilename) {
   }
 }
 
-// Function to extract links from the HTML content
 function extractLinks(html, currentUrl) {
   const dom = new JSDOM(html);
-  const links = dom.window.document.querySelectorAll('a');
+  const doc = dom.window.document;
+  const baseTag = doc.querySelector('base');
+  const resolveBase = baseTag ? new URL(baseTag.getAttribute('href'), currentUrl).href : currentUrl;
+
+  const links = doc.querySelectorAll('a');
   const extractedLinks = [];
   const blocklist = [/^#/, /^mailto:/, /@/, /WdV/, /start\.html/, /suche\./];
   const not_blocked = e => !blocklist.some(r => r.test(e));
@@ -52,7 +55,7 @@ function extractLinks(html, currentUrl) {
 
     let resolved;
     try {
-      resolved = new URL(href, currentUrl);
+      resolved = new URL(href, resolveBase);
     } catch {
       continue;
     }
