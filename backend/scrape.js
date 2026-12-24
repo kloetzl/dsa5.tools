@@ -30,7 +30,7 @@ async function scrapeUrl(url, outputFilename) {
     console.log(`Saved: ${outputPath}`);
     visitedSubpages.add(url);
 
-    const extractedLinks = extractLinks(html);
+    const extractedLinks = extractLinks(html, url);
     queue.push(...extractedLinks);
   } catch (error) {
     console.error(`Error scraping ${url}: ${error.message}`);
@@ -38,18 +38,36 @@ async function scrapeUrl(url, outputFilename) {
 }
 
 // Function to extract links from the HTML content
-function extractLinks(html) {
+function extractLinks(html, currentUrl) {
   const dom = new JSDOM(html);
   const links = dom.window.document.querySelectorAll('a');
   const extractedLinks = [];
+  const blocklist = [/^#/, /^mailto:/, /@/, /WdV/, /start\.html/, /suche\./];
+  const not_blocked = e => !blocklist.some(r => r.test(e));
+  const baseOrigin = new URL(baseUrl).origin;
 
   for (const link of links) {
     const href = link.getAttribute('href');
-    const blocklist = [/\//, /#/, /@/, /WdV/, /start.html/, /suche\?/];
-    const not_blocked = e => !blocklist.some(r => r.test(e));
+    if (!href) continue;
 
-    if (href && !visitedSubpages.has(href) && not_blocked(href)) {
-      extractedLinks.push(href);
+    let resolved;
+    try {
+      resolved = new URL(href, currentUrl);
+    } catch {
+      continue;
+    }
+
+    // Skip external links
+    if (resolved.origin !== baseOrigin) continue;
+
+    // Normalize to relative path from the site's root
+    let relativePath = resolved.pathname;
+    if (relativePath.startsWith('/')) relativePath = relativePath.slice(1);
+    if (!relativePath) continue; // skip root page
+
+    const fullUrl = baseUrl + relativePath;
+    if (!visitedSubpages.has(fullUrl) && not_blocked(relativePath)) {
+      extractedLinks.push(relativePath);
     }
   }
 
@@ -74,6 +92,10 @@ async function startScraping() {
     await delay(requestDelay);
 
     requestCount++;
+  }
+
+  if (requestCount >= requestLimit) {
+    console.log("exceeded requestLimit");
   }
 
   console.log(queue);
