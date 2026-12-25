@@ -159,6 +159,8 @@ function reformat(htmlString) {
 }
 
 
+const rWdV = /Publikation: Wege der Vereinigungen/;
+
 async function convert (subpage, sourceDir, destDir) {
   const filename = rename(subpage);
   if (!filename) return;
@@ -167,6 +169,9 @@ async function convert (subpage, sourceDir, destDir) {
   const destFilePath = path.join(destDir, filename);
 
   const html = await fs.readFile(filePath, 'utf8');
+
+  const isWdV = rWdV.test(html);
+  if (isWdV) return; // skip adult content.
 
   const reformated = reformat(html);
   if (!reformated) return;
